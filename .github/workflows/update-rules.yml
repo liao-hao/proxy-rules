@@ -1,0 +1,32 @@
+name: Update rules
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - sources.json
+      - 'manual/**'
+      - 'scripts/**'
+      - .github/workflows/update-rules.yml
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m unittest discover -s tests
+      - run: python3 scripts/build.py
+      - name: Publish changed rules
+        run: |
+          git add -- rules/
+          if ! git diff --cached --quiet -- rules/; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Update rule sets'
+            git push
+          fi

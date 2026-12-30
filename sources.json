@@ -1,0 +1,8 @@
+{
+  "chatgpt-voice": {
+    "url": "https://openai.com/chatgpt-voice.json",
+    "parser": "openai_prefixes_json",
+    "behavior": "ipcidr",
+    "min_entries": 100
+  }
+}
