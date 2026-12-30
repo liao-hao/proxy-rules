@@ -4,11 +4,14 @@ on:
   schedule:
     - cron: '23 3 * * *'
   workflow_dispatch:
+  pull_request:
   push:
+    branches: [main]
     paths:
       - sources.json
       - 'manual/**'
       - 'scripts/**'
+      - 'tests/**'
       - .github/workflows/update-rules.yml
 
 permissions:
@@ -19,9 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: python3 -m unittest discover -s tests
-      - run: python3 scripts/build.py
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Build rule sets
+        run: python3 scripts/build.py
       - name: Publish changed rules
+        if: github.ref == 'refs/heads/main'
         run: |
           git add -- rules/
           if ! git diff --cached --quiet -- rules/; then
